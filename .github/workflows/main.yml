@@ -1,0 +1,33 @@
+name: Automation Test Staging
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      BASE_URL: ${{ secrets.STAGING_URL }}
+      TEST_USER: ${{ secrets.TEST_USER }}
+      HEADLESS: "true"
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Health Check
+        run: python health_check.py
+
+      - name: Run Automation Tests
+        run: pytest -v
